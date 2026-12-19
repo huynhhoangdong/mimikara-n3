@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimikara N3 – Đọc hiểu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm study notebook, focused on reading
+   IDEA: a sheet of genkō (manuscript) paper with a vermilion hanko stamp marking each target word
+   PICTURE: the paragraph itself, large, every target word underlined; the hover card opens like a slip of a dictionary
+   COLOUR and TYPE: paper white, sumi ink, indigo ai, vermilion accent; Noto Serif JP + Be Vietnam Pro
+   LAYOUT: compact header with section chips, one reading column, card that follows the word */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf6,#14161c);--paper:light-dark(#ffffff,#1c1f27);--ink:light-dark(#1b1a18,#ece9e1);
+--soft:light-dark(#6b675f,#a19d94);--line:light-dark(#e6e1d6,#2d313b);--ai:light-dark(#22407e,#8fb0f0);
+--shu:light-dark(#c63a1f,#ff7a5c);--hl:light-dark(#fff1d6,#3a2f1d);--grid:light-dark(#f1ece1,#20232b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+header{padding:clamp(20px,3vw,36px) max(5vw,16px) 0;max-width:1000px;margin:0 auto}
+h1{font:700 clamp(26px,4vw,38px)/1.1 "Be Vietnam Pro",sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 18px;font-size:15px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar>div{max-width:1000px;margin:0 auto;padding:10px max(5vw,16px);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px;flex:1 1 420px}
+.chip{flex:none;font:500 14px/1 inherit;font-family:inherit;padding:0 12px;height:38px;border-radius:19px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ai);border-color:var(--ai);color:var(--paper)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tog{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--soft);cursor:pointer;height:38px;padding:0 4px}
+.tog input{width:18px;height:18px;accent-color:var(--ai)}
+#q{font:16px inherit;font-family:inherit;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--paper);color:var(--ink);width:min(240px,100%)}
+button:focus-visible,input:focus-visible,.w:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+main{max-width:1000px;margin:0 auto;padding:20px max(5vw,16px) 60px}
+.para{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,30px);margin:0 0 18px;}
+.ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.ph-l{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.say{display:inline-flex;align-items:center;gap:6px;font:600 14px/1 inherit;font-family:inherit;height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--ai);background:transparent;color:var(--ai);cursor:pointer}
+.say svg{width:16px;height:16px;fill:currentColor}
+.say.playing{background:var(--ai);color:var(--paper)}
+.para.reading{border-color:var(--ai);box-shadow:0 0 0 2px var(--ai)}
+#rate{font:15px inherit;font-family:inherit;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 8px;background:var(--paper);color:var(--ink)}
+.warn{font-size:13px;color:var(--shu);width:100%}
+.ph b{font-size:15px;color:var(--shu);letter-spacing:.02em}.ph span{font-size:13px;color:var(--soft)}
+.jp{font:400 clamp(19px,2.2vw,22px)/2.3 "Noto Serif JP",serif;margin:0}
+.w{color:var(--ai);font-weight:600;text-decoration:underline;text-decoration-color:var(--shu);text-decoration-thickness:2px;text-underline-offset:6px;cursor:help;border-radius:4px;padding:0 1px}
+.w:hover,.w.on{background:var(--hl)}
+.w.hit{background:var(--hl);box-shadow:0 0 0 2px var(--shu)}
+rt{font:500 .5em/1 "Noto Serif JP",serif;color:var(--soft)}
+.vi{margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--line);color:var(--soft);font-size:15.5px;max-width:70ch}
+.hidevi .vi{display:none}
+.empty{color:var(--soft);text-align:center;padding:40px 0}
+#card{position:fixed;z-index:20;width:min(320px,calc(100vw - 24px));background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--shu);border-radius:12px;padding:14px 16px 12px;box-shadow:0 14px 40px rgba(0,0,0,.18);display:none;pointer-events:none}
+#card.show{display:block;animation:pop .14s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){#card.show{animation:none}}
+.c-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.c-w{font:700 26px/1.2 "Noto Serif JP",serif}
+.c-no{font-size:12px;color:var(--soft);white-space:nowrap;margin-top:4px}
+.c-r{font:500 17px/1.3 "Noto Serif JP",serif;color:var(--ai);margin:2px 0 8px}
+.c-hv{display:inline-block;font:600 13px/1 inherit;letter-spacing:.04em;color:var(--shu);border:1.5px solid var(--shu);border-radius:5px;padding:5px 7px;margin-bottom:8px}
+.c-m{font-size:15.5px;line-height:1.45}
+.c-f{font-size:12.5px;color:var(--soft);margin-top:8px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
+.nav button{font:500 15px inherit;font-family:inherit;height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.nav button:disabled{opacity:.4;cursor:default}
+@media(max-width:600px){.chips{flex-basis:100%}.tools{width:100%}#q{flex:1 1 100%;width:100%}}
+</style>
+</head>
+<body>
+<header>
+<h1>Mimikara Oboeru N3 · 88 đoạn văn</h1>
+<p class="sub">Rê chuột (hoặc chạm) vào từ gạch chân để xem cách đọc, âm Hán Việt và nghĩa. Chạm ra ngoài để đóng.</p>
+</header>
+<div class="bar"><div>
+<div class="chips" id="chips" role="group" aria-label="Chọn phần"></div>
+<div class="tools">
+<input id="q" type="search" placeholder="Tìm từ, cách đọc, nghĩa…" aria-label="Tìm từ">
+<label class="tog"><input type="checkbox" id="ruby"> Hiện cách đọc</label>
+<label class="tog"><input type="checkbox" id="novi"> Ẩn bản dịch</label>
+<label class="tog">Tốc độ đọc <select id="rate" aria-label="Tốc độ đọc"><option value="0.7">Chậm</option><option value="0.9" selected>Vừa</option><option value="1.1">Nhanh</option></select></label>
+<p class="warn" id="warn" hidden></p>
+</div>
+</div></div>
+<main id="main"><p class="empty">Đang tải…</p></main>
+<div id="card" role="tooltip" aria-live="polite"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const main=$('#main'),card=$('#card'),chipsEl=$('#chips'),q=$('#q'),ruby=$('#ruby'),novi=$('#novi');
+const secs=[];for(let i=0;i<9;i++){const a=i*100+1,b=Math.min(880,a+99);secs.push({a,b,label:`${a}–${b}`})}
+let P=[],Wd={},sec=0,pinned=null;
+const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg>';
+const STOP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>';
+const TTS='speechSynthesis' in window?window.speechSynthesis:null;let jaVoice=null,speaking=null;
+function pickVoice(){if(!TTS)return;const v=TTS.getVoices();jaVoice=v.find(x=>/^ja/i.test(x.lang)&&/google|kyoko|nanami|otoya|haruka/i.test(x.name))||v.find(x=>/^ja/i.test(x.lang))||null;
+ const w=document.getElementById('warn');if(v.length&&!jaVoice){w.hidden=false;w.textContent='Trình duyệt này chưa có giọng tiếng Nhật, nên phần đọc có thể không đúng. Hãy thử Chrome/Edge, hoặc cài giọng Nhật trong cài đặt máy.'}}
+if(TTS){pickVoice();TTS.onvoiceschanged=pickVoice}
+function resetSay(){document.querySelectorAll('.say.playing').forEach(b=>{b.classList.remove('playing');b.innerHTML=PLAY+'<span>Đọc</span>'});document.querySelectorAll('.para.reading').forEach(a=>a.classList.remove('reading'));speaking=null}
+function speak(n,btn){
+  if(!TTS){const w=document.getElementById('warn');w.hidden=false;w.textContent='Trình duyệt này không hỗ trợ đọc thành tiếng.';return}
+  const was=speaking;TTS.cancel();resetSay();if(was===n)return;
+  const p=P.find(x=>x.n===n);if(!p)return;
+  const text=p.s.map(x=>typeof x==='string'?x:x[0]).join('');
+  const parts=text.split(/(?<=[。！？])/).filter(Boolean);
+  speaking=n;btn.classList.add('playing');btn.innerHTML=STOP+'<span>Dừng</span>';btn.closest('.para').classList.add('reading');
+  parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(jaVoice)u.voice=jaVoice;u.rate=+document.getElementById('rate').value;
+    if(i===parts.length-1){u.onend=()=>{if(speaking===n)resetSay()}}u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')resetSay()};TTS.speak(u)});
+}
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+function wordHTML(seg){
+  const [surf,id]=seg;const w=Wd[id]||['','','',''];
+  const inner=ruby.checked&&/[一-鿿]/.test(surf)?`<ruby>${esc(surf)}<rt>${esc(w[2])}</rt></ruby>`:esc(surf);
+  return `<span class="w" tabindex="0" data-id="${id}" data-s="${esc(surf)}">${inner}</span>`;
+}
+function paraHTML(p,hitIds){
+  const lo=(p.n-1)*10+1,hi=p.n*10;
+  const jp=p.s.map(x=>typeof x==='string'?esc(x):wordHTML(x)).join('');
+  return `<article class="para" id="d${p.n}"><div class="ph"><div class="ph-l"><b>Đoạn ${p.n}</b><button class="say" data-n="${p.n}" aria-label="Đọc đoạn ${p.n}">${PLAY}<span>Đọc</span></button></div><span>từ ${lo}–${hi}</span></div>
+  <p class="jp">${jp}</p><p class="vi">${esc(p.vi)}</p></article>`;
+}
+function render(){
+  hide(true);if(TTS&&speaking){TTS.cancel();speaking=null}
+  const term=q.value.trim().toLowerCase();
+  let list,hits=null;
+  if(term){
+    hits=new Set(Object.entries(Wd).filter(([id,w])=>w.some(f=>String(f).toLowerCase().includes(term))).map(([id])=>+id));
+    list=P.filter(p=>p.s.some(x=>typeof x!=='string'&&hits.has(x[1]))||p.s.some(x=>(typeof x==='string'?x:x[0]).includes(q.value.trim())));
+  }else{const s=secs[sec];list=P.filter(p=>p.n*10>=s.a&&(p.n-1)*10+1<=s.b)}
+  chipsEl.querySelectorAll('.chip').forEach((c,i)=>c.setAttribute('aria-pressed',!term&&i===sec));
+  main.innerHTML=list.length?list.map(p=>paraHTML(p)).join(''):`<p class="empty">Không tìm thấy đoạn nào có “${esc(q.value)}”.</p>`;
+  if(hits)main.querySelectorAll('.w').forEach(el=>{if(hits.has(+el.dataset.id))el.classList.add('hit')});
+  if(!term)main.insertAdjacentHTML('beforeend',`<div class="nav"><button id="prev" ${sec===0?'disabled':''}>← Phần trước</button><button id="next" ${sec===secs.length-1?'disabled':''}>Phần sau →</button></div>`);
+}
+function show(el){
+  const id=+el.dataset.id,w=Wd[id];if(!w)return;
+  main.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'));el.classList.add('on');
+  const hv=w[1]&&w[1]!=='—'?`<div class="c-hv">${esc(w[1])}</div>`:'';
+  const form=el.dataset.s!==w[0]?`<div class="c-f">Trong đoạn: ${esc(el.dataset.s)}</div>`:'';
+  card.innerHTML=`<div class="c-top"><div class="c-w">${esc(w[0])}</div><div class="c-no">#${id}</div></div>
+  <div class="c-r">${esc(w[2])}</div>${hv}<div class="c-m">${esc(w[3])}</div>${form}`;
+  card.classList.add('show');
+  const r=el.getBoundingClientRect(),cw=card.offsetWidth,ch=card.offsetHeight;
+  let x=Math.min(Math.max(8,r.left+r.width/2-cw/2),innerWidth-cw-8);
+  let y=r.bottom+10;if(y+ch>innerHeight-8)y=Math.max(8,r.top-ch-10);
+  card.style.left=x+'px';card.style.top=y+'px';
+}
+function hide(force){if(pinned&&!force)return;pinned=null;card.classList.remove('show');main.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'))}
+
+chipsEl.innerHTML=secs.map((s,i)=>`<button class="chip" data-i="${i}" aria-pressed="false">Từ ${s.label}</button>`).join('');
+chipsEl.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;sec=+b.dataset.i;q.value='';store.set('mmk-sec',sec);render();scrollTo({top:0})});
+main.addEventListener('click',e=>{
+  const sb=e.target.closest('.say');if(sb){e.stopPropagation();speak(+sb.dataset.n,sb);return}
+  const w=e.target.closest('.w');
+  if(w){e.stopPropagation();if(pinned===w){hide(true);return}pinned=w;show(w);return}
+  if(e.target.id==='prev'&&sec>0){sec--;store.set('mmk-sec',sec);render();scrollTo({top:0})}
+  if(e.target.id==='next'&&sec<secs.length-1){sec++;store.set('mmk-sec',sec);render();scrollTo({top:0})}
+});
+main.addEventListener('mouseover',e=>{const w=e.target.closest('.w');if(w&&!pinned&&matchMedia('(hover:hover)').matches)show(w)});
+main.addEventListener('mouseout',e=>{const w=e.target.closest('.w');if(w&&!pinned&&!w.contains(e.relatedTarget))hide()});
+main.addEventListener('focusin',e=>{const w=e.target.closest('.w');if(w)show(w)});
+main.addEventListener('focusout',e=>{if(!pinned)hide()});
+main.addEventListener('keydown',e=>{const w=e.target.closest('.w');if(w&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pinned=w;show(w)}});
+document.addEventListener('click',()=>hide(true));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide(true)});
+addEventListener('scroll',()=>{if(pinned)show(pinned)},{passive:true});
+addEventListener('resize',()=>hide(true));
+let t;q.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(render,180)});
+document.getElementById('rate').addEventListener('change',e=>store.set('mmk-rate',e.target.value));
+ruby.addEventListener('change',()=>{store.set('mmk-ruby',ruby.checked?1:0);render()});
+novi.addEventListener('change',()=>{document.body.classList.toggle('hidevi',novi.checked);store.set('mmk-novi',novi.checked?1:0)});
+
+sec=Math.min(8,Math.max(0,+(store.get('mmk-sec')||0)));
+ruby.checked=store.get('mmk-ruby')==='1';{const r=store.get('mmk-rate');if(r)document.getElementById('rate').value=r}novi.checked=store.get('mmk-novi')==='1';
+document.body.classList.toggle('hidevi',novi.checked);
+fetch('data.json').then(r=>r.json()).then(d=>{P=d.p;Wd=d.w;render()}).catch(()=>{main.innerHTML='<p class="empty">Không tải được dữ liệu. Hãy tải lại trang.</p>'});
+}
+</script>
+</body>
+</html>
